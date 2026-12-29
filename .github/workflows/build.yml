@@ -1,0 +1,27 @@
+name: Build RS Extra + Addons
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o -q '*.zip'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '4.9'
+      - run: gradle --no-daemon build
+        working-directory: RefinedStorageExtra-1.12.2
+      - run: python3 tools/merge_addons.py
+        working-directory: RefinedStorageExtra-1.12.2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RefinedStorageExtraAddons
+          path: RefinedStorageExtra-1.12.2/dist/*.jar
+          if-no-files-found: error
